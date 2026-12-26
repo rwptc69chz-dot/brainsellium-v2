@@ -1,10 +1,10 @@
 package dev.brainselium.setting;
 
-public abstract class Setting<T> {
+public class Setting<T> {
     private final String name;
-    protected T value;
+    private T value;
 
-    protected Setting(String name, T value) {
+    public Setting(String name, T value) {
         this.name = name;
         this.value = value;
     }
@@ -15,5 +15,9 @@ public abstract class Setting<T> {
 
     public T getValue() {
         return value;
+    }
+
+    public void setValue(T value) {
+        this.value = value;
     }
 }

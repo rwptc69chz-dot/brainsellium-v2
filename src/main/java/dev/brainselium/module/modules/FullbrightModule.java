@@ -2,38 +2,30 @@ package dev.brainselium.module.modules;
 
 import dev.brainselium.module.Category;
 import dev.brainselium.module.Module;
-import dev.brainselium.setting.NumberSetting;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.effect.StatusEffects;
 
 public class FullbrightModule extends Module {
-    private final NumberSetting level = add(new NumberSetting("Level", 8.0, 1.0, 10.0, 0.5));
-
-    private double previousGamma = 0.5;
-    private double applied = -1.0;
 
     public FullbrightModule() {
         super("Fullbright", Category.RENDER);
     }
 
     @Override
-    public void onEnable() {
-        previousGamma = MinecraftClient.getInstance().options.getGamma().getValue();
-        applied = -1.0;
-    }
-
-    @Override
     public void onTick() {
-        double target = level.getValue();
-        if (target == applied) {
-            return;
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client.player != null && !client.player.hasStatusEffect(StatusEffects.NIGHT_VISION)) {
+            client.player.addStatusEffect(new StatusEffectInstance(
+                    StatusEffects.NIGHT_VISION, StatusEffectInstance.INFINITE, 0, false, false, false));
         }
-        MinecraftClient.getInstance().options.getGamma().setValue(target);
-        applied = target;
     }
 
     @Override
     public void onDisable() {
-        MinecraftClient.getInstance().options.getGamma().setValue(previousGamma);
-        applied = -1.0;
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client.player != null) {
+            client.player.removeStatusEffect(StatusEffects.NIGHT_VISION);
+        }
     }
 }

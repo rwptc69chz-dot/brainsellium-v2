@@ -3,69 +3,69 @@ package dev.brainselium.gui;
 import dev.brainselium.BrainseliumClient;
 import dev.brainselium.module.Category;
 import dev.brainselium.module.Module;
-import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
 
 public class ClickGuiScreen extends Screen {
-    private final List<Panel> panels = new ArrayList<>();
+    private static final int WIDTH = 90;
+    private static final int ROW = 16;
+    private static final Set<Category> collapsed = new HashSet<>();
 
     public ClickGuiScreen() {
-        super(Text.literal(BrainseliumClient.NAME));
-    }
-
-    @Override
-    protected void init() {
-        panels.clear();
-        int panelX = 24;
-        for (Category category : Category.values()) {
-            panels.add(new Panel(category, panelX, 48));
-            panelX += Panel.WIDTH + 12;
-        }
+        super(Text.literal("ClickGUI"));
     }
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        context.fill(0, 0, this.width, this.height, 0xB80B0B11);
-        context.drawTextWithShadow(this.textRenderer,
-                BrainseliumClient.NAME + " " + BrainseliumClient.VERSION, 8, 8, 0xFF9C8CFF);
-        context.drawTextWithShadow(this.textRenderer, "Right Shift to close", 8, 20, 0xFF6E6E80);
-
-        for (Panel panel : panels) {
-            panel.render(context, mouseX, mouseY, modulesOf(panel));
-        }
-    }
-
-    private List<Module> modulesOf(Panel panel) {
-        return BrainseliumClient.modules.getModules(panel.getCategory());
-    }
-
-    @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        for (Panel panel : panels) {
-            if (panel.mouseClicked(mouseX, mouseY, button, modulesOf(panel))) {
-                return true;
+        int x = 20;
+        for (Category category : Category.values()) {
+            drawRow(context, x, 20, category.getDisplayName(), 0xFF5E35B1);
+            if (!collapsed.contains(category)) {
+                int y = 20 + ROW;
+                for (Module module : BrainseliumClient.modules.getModules(category)) {
+                    drawRow(context, x, y, module.getLabel(), module.isEnabled() ? 0xFF7E57C2 : 0xCC202020);
+                    y += ROW;
+                }
             }
+            x += WIDTH + 10;
         }
-        return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    private void drawRow(DrawContext context, int x, int y, String label, int color) {
+        context.fill(x, y, x + WIDTH, y + ROW, color);
+        context.drawTextWithShadow(textRenderer, label, x + 5, y + 4, 0xFFFFFFFF);
     }
 
     @Override
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
-        for (Panel panel : panels) {
-            panel.mouseDragged(mouseX, mouseY, button);
+    public boolean mouseClicked(Click click, boolean doubled) {
+        int x = 20;
+        for (Category category : Category.values()) {
+            if (click.x() >= x && click.x() < x + WIDTH && click.y() >= 20) {
+                int row = (int) ((click.y() - 20) / ROW);
+                if (row == 0) {
+                    if (!collapsed.remove(category)) {
+                        collapsed.add(category);
+                    }
+                    return true;
+                }
+                List<Module> list = BrainseliumClient.modules.getModules(category);
+                if (!collapsed.contains(category) && row <= list.size()) {
+                    if (click.button() == 1) {
+                        list.get(row - 1).onRightClick();
+                    } else {
+                        list.get(row - 1).toggle();
+                    }
+                    return true;
+                }
+            }
+            x += WIDTH + 10;
         }
-        return true;
-    }
-
-    @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
-        for (Panel panel : panels) {
-            panel.mouseReleased(mouseX, mouseY, button);
-        }
-        return super.mouseReleased(mouseX, mouseY, button);
+        return super.mouseClicked(click, doubled);
     }
 
     @Override

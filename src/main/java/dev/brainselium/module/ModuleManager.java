@@ -1,9 +1,9 @@
 package dev.brainselium.module;
 
-import dev.brainselium.module.modules.ChestEspModule;
-import dev.brainselium.module.modules.FlightModule;
 import dev.brainselium.module.modules.FullbrightModule;
-import dev.brainselium.module.modules.PlayerEspModule;
+import dev.brainselium.module.modules.ReachModule;
+import dev.brainselium.module.modules.EspModule;
+import dev.brainselium.module.modules.StorageEspModule;
 import dev.brainselium.module.modules.SprintModule;
 import dev.brainselium.module.modules.WatermarkModule;
 import java.util.ArrayList;
@@ -16,10 +16,10 @@ public class ModuleManager {
 
     public ModuleManager() {
         modules.add(new SprintModule());
-        modules.add(new FlightModule());
         modules.add(new FullbrightModule());
-        modules.add(new PlayerEspModule());
-        modules.add(new ChestEspModule());
+        modules.add(new ReachModule());
+        modules.add(new EspModule());
+        modules.add(new StorageEspModule());
         modules.add(new WatermarkModule());
     }
 
@@ -42,8 +42,31 @@ public class ModuleManager {
             return;
         }
         for (Module module : modules) {
-            if (module.isEnabled()) {
+            if (isActive(module)) {
                 module.onTick();
+            }
+        }
+    }
+
+    private boolean isActive(Module module) {
+        return module.isEnabled()
+                && (!module.isAdminOnly() || isAdmin());
+    }
+
+    // The server only sends admin commands to players who are allowed to use them.
+    private boolean isAdmin() {
+        MinecraftClient client = MinecraftClient.getInstance();
+        return client.player != null
+                && client.player.networkHandler.getCommandDispatcher().getRoot().getChild("attribute") != null;
+    }
+
+    public void renderWorld() {
+        if (MinecraftClient.getInstance().world == null) {
+            return;
+        }
+        for (Module module : modules) {
+            if (isActive(module)) {
+                module.renderWorld();
             }
         }
     }

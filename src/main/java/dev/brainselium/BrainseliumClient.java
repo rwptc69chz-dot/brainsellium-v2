@@ -6,8 +6,10 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
+import net.minecraft.util.Identifier;
 import org.lwjgl.glfw.GLFW;
 
 public class BrainseliumClient implements ClientModInitializer {
@@ -26,7 +28,7 @@ public class BrainseliumClient implements ClientModInitializer {
                 "key.brainselium.clickgui",
                 InputUtil.Type.KEYSYM,
                 GLFW.GLFW_KEY_RIGHT_SHIFT,
-                "key.categories.brainselium"
+                KeyBinding.Category.create(Identifier.of("brainselium", "main"))
         ));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
@@ -35,6 +37,8 @@ public class BrainseliumClient implements ClientModInitializer {
             }
             modules.onTick();
         });
+
+        WorldRenderEvents.BEFORE_DEBUG_RENDER.register(context -> modules.renderWorld());
 
         HudRenderCallback.EVENT.register((context, tickCounter) -> modules.renderHud(context));
     }

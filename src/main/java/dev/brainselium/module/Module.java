@@ -60,6 +60,20 @@ public abstract class Module {
     public void renderHud(DrawContext context) {
     }
 
+    public void renderWorld() {
+    }
+
+    public void onRightClick() {
+    }
+
+    public String getLabel() {
+        return name;
+    }
+
+    public boolean isAdminOnly() {
+        return false;
+    }
+
     protected <T extends Setting<?>> T add(T setting) {
         settings.add(setting);
         return setting;
